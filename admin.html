@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#111;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.card{
+    background:#222;
+    padding:20px;
+    max-width:420px;
+    margin:auto;
+    border-radius:10px;
+}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    width:90%;
+}
+
+.user{
+    text-align:left;
+    padding:5px;
+    border-bottom:1px solid #444;
+}
+
+button{
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔐 ADMIN PANEL</h1>
+
+<!-- ADMIN LOGIN -->
+<div class="card" id="loginBox">
+
+<h3>Admin Login</h3>
+
+<input id="adminUser" placeholder="Admin Username">
+<input id="adminPass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<!-- PANEL -->
+<div id="panel" style="display:none" class="card">
+
+<h2>Admin Controls</h2>
+
+<h3>➕ Create Account</h3>
+<input id="newUser" placeholder="New Username">
+<input id="newPass" placeholder="New Password">
+<button onclick="createAccount()">Register User</button>
+
+<hr>
+
+<h3>💰 Manage Coins</h3>
+
+<input id="target" placeholder="Username">
+<input id="amount" type="number" placeholder="Coins">
+
+<button onclick="addCoins()">➕ Add Coins</button>
+<button onclick="removeCoins()">➖ Remove Coins</button>
+
+<button onclick="resetUser()">🔄 Reset</button>
+<button onclick="deleteUser()">❌ Delete</button>
+<button onclick="loadUsers()">🔁 Refresh</button>
+
+<h3>Users</h3>
+<div id="users"></div>
+
+</div>
+
+<script>
+
+/* USERS DB */
+function getUsers(){
+    return JSON.parse(localStorage.getItem("users")||"{}");
+}
+
+function saveUsers(u){
+    localStorage.setItem("users",JSON.stringify(u));
+}
+
+/* ADMIN LOGIN */
+function login(){
+
+    let u = adminUser.value;
+    let p = adminPass.value;
+
+    if(u==="admin" && p==="1234"){
+        loginBox.style.display="none";
+        panel.style.display="block";
+        loadUsers();
+    } else {
+        alert("Wrong admin login");
+    }
+}
+
+/* CREATE ACCOUNT (ADMIN ONLY) */
+function createAccount(){
+
+    let u = getUsers();
+
+    let name = newUser.value;
+    let pass = newPass.value;
+
+    if(!name || !pass){
+        alert("Fill all fields");
+        return;
+    }
+
+    if(u[name]){
+        alert("User already exists");
+        return;
+    }
+
+    u[name] = {
+        pass: pass,
+        balance: 0
+    };
+
+    saveUsers(u);
+    loadUsers();
+
+    alert("User created!");
+}
+
+/* ADD COINS */
+function addCoins(){
+
+    let u = getUsers();
+    let name = target.value;
+    let amt = parseInt(amount.value);
+
+    if(!u[name]) return alert("User not found");
+
+    u[name].balance += amt;
+
+    saveUsers(u);
+    loadUsers();
+}
+
+/* REMOVE COINS */
+function removeCoins(){
+
+    let u = getUsers();
+    let name = target.value;
+    let amt = parseInt(amount.value);
+
+    if(!u[name]) return alert("User not found");
+
+    u[name].balance -= amt;
+
+    if(u[name].balance < 0){
+        u[name].balance = 0;
+    }
+
+    saveUsers(u);
+    loadUsers();
+}
+
+/* RESET */
+function resetUser(){
+
+    let u = getUsers();
+    let name = target.value;
+
+    if(!u[name]) return alert("User not found");
+
+    u[name].balance = 0;
+
+    saveUsers(u);
+    loadUsers();
+}
+
+/* DELETE */
+function deleteUser(){
+
+    let u = getUsers();
+    let name = target.value;
+
+    if(!u[name]) return alert("User not found");
+
+    delete u[name];
+
+    saveUsers(u);
+    loadUsers();
+}
+
+/* SHOW USERS */
+function loadUsers(){
+
+    let u = getUsers();
+
+    users.innerHTML = Object.keys(u)
+    .map(x=>`
+        <div class="user">
+            👤 ${x} - 💰 ${u[x].balance}
+        </div>
+    `).join("");
+}
+
+</script>
+
+</body>
+</html>
